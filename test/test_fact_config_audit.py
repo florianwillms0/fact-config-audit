@@ -52,12 +52,57 @@ def test_smoke(analysis_plugin, tmp_path):
 
 
 @pytest.mark.AnalysisPluginTestConfig(plugin_class=AnalysisPlugin)
-def test_analyze(analysis_plugin):
+@pytest.mark.parametrize(
+    ('test_file', 'expected_findings'),
+    [
+        (INSECURE_FILE, ['PermitRootLogin yes']),
+        (SECURE_FILE, []),
+        (COMMENTED_FILE, []),
+    ],
+)
+def test_analyze(
+    analysis_plugin,
+    test_file,
+    expected_findings,
+):
+    virtual_file_path = {'fw': ['fw|/etc/ssh/sshd_config']}
+
+    with FileIO(test_file) as file_handle:
+        result = analysis_plugin.analyze(
+            file_handle,
+            virtual_file_path,
+            {},
+        )
+
+    assert result.is_ssh_config is True
+    assert result.findings == expected_findings
+    assert analysis_plugin.summarize(result) == expected_findings
+
+
+@pytest.mark.AnalysisPluginTestConfig(plugin_class=AnalysisPlugin)
+def test_ignores_unrelated_file(analysis_plugin):
+
+    virtual_file_path = {'fw': ['fw|/tmp/example.txt']}
 
     with FileIO(INSECURE_FILE) as file_handle:
-        result = analysis_plugin.analyze(file_handle, {}, {})
+        result = analysis_plugin.analyze(
+            file_handle,
+            virtual_file_path,
+            {},
+        )
 
-    summary = analysis_plugin.summarize(result)
+    assert result.is_ssh_config is False
+    assert result.findings == []
 
-    assert result.findings == ['PermitRootLogin yes']
-    assert summary == ['PermitRootLogin yes']
+
+@pytest.mark.AnalysisPluginTestConfig(plugin_class=AnalysisPlugin)
+def test_summarize(analysis_plugin):
+    result = AnalysisPlugin.Schema(
+        is_ssh_config=True,
+        findings=[
+            'PermitRootLogin yes',
+            'PermitRootLogin yes',
+        ],
+    )
+
+    assert analysis_plugin.summarize(result) == ['PermitRootLogin yes']

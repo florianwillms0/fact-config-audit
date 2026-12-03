@@ -3,7 +3,9 @@ from semver import Version
 
 from analysis.plugin.plugin import AnalysisPluginV0
 
-from ..internal.scanner import is_ssh_config
+from ..internal.scanner import is_ssh_config, scan_config
+
+MAX_FILE_SIZE = 1024 * 1024
 
 
 class AnalysisPlugin(AnalysisPluginV0):
@@ -28,20 +30,17 @@ class AnalysisPlugin(AnalysisPluginV0):
         analyses: dict,
     ) -> Schema:
 
-        content = file_handle.read().decode('utf-8', errors='replace')
+        if not is_ssh_config(virtual_file_path):
+            return self.Schema()
 
-        findings = []
+        data = file_handle.read(MAX_FILE_SIZE + 1)
 
-        for line in content.splitlines():
-            line = line.strip()
+        if len(data) > MAX_FILE_SIZE:
+            return self.Schema(is_ssh_config=True)
 
-            if not line or line.startswith('#'):
-                continue
+        content = data.decode('utf-8', errors='replace')
 
-            if line.lower().split() == ['permitrootlogin', 'yes']:
-                findings.append('PermitRootLogin yes')
-
-        return self.Schema(is_ssh_config=is_ssh_config(virtual_file_path), findings=findings)
+        return self.Schema(is_ssh_config=True, findings=scan_config(content))
 
     def summarize(self, result: Schema) -> list[str]:
         return sorted(set(result.findings))
