@@ -5,7 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-permission:
+permissions:
   contents: read
   
 jobs:
