@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from ..code.fact_config_audit import AnalysisPlugin
+from ..code.fact_config_audit import MAX_FILE_SIZE, AnalysisPlugin
 
 TEST_DATA_DIR = Path(__file__).parent / 'data'
 INSECURE_FILE = TEST_DATA_DIR / 'insecure.conf'
@@ -59,6 +59,28 @@ def test_analyze(
     assert result.is_ssh_config is True
     assert result.findings == expected_findings
     assert analysis_plugin.summarize(result) == expected_findings
+
+
+@pytest.mark.AnalysisPluginTestConfig(plugin_class=AnalysisPlugin)
+@pytest.mark.parametrize(
+    ('file_size', 'expected_findings'),
+    [
+        (MAX_FILE_SIZE - 1, ['PermitRootLogin yes']),
+        (MAX_FILE_SIZE, ['PermitRootLogin yes']),
+        (MAX_FILE_SIZE + 1, []),
+    ],
+    ids=['below-limit', 'at-limit', 'above-limit'],
+)
+def test_analyze_file_size_limit(analysis_plugin, tmp_path, file_size, expected_findings):
+    config_file = tmp_path / 'sshd_config'
+    config = b'PermitRootLogin yes\n#'
+    config_file.write_bytes(config.ljust(file_size, b'x'))
+
+    with FileIO(config_file) as file_handle:
+        result = analysis_plugin.analyze(file_handle, {'fw': ['fw|/etc/ssh/sshd_config']}, {})
+
+    assert result.is_ssh_config is True
+    assert result.findings == expected_findings
 
 
 @pytest.mark.AnalysisPluginTestConfig(plugin_class=AnalysisPlugin)
