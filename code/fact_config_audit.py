@@ -1,9 +1,9 @@
 from pydantic import BaseModel, Field
 from semver import Version
 
-from analysis.plugin.plugin import AnalysisPluginV0
+from analysis.plugin import AnalysisPluginV0, addons
 
-from ..internal.scanner import is_ssh_config, scan_config
+from ..internal.scanner import is_ssh_config
 
 MAX_FILE_SIZE = 1024 * 1024
 
@@ -22,6 +22,7 @@ class AnalysisPlugin(AnalysisPluginV0):
                 Schema=self.Schema,
             )
         )
+        self._yara = addons.Yara(plugin=self)
 
     def analyze(
         self,
@@ -38,9 +39,11 @@ class AnalysisPlugin(AnalysisPluginV0):
         if len(data) > MAX_FILE_SIZE:
             return self.Schema(is_ssh_config=True)
 
-        content = data.decode('utf-8', errors='replace')
+        file_handle.seek(0)
 
-        return self.Schema(is_ssh_config=True, findings=scan_config(content))
+        findings = [match.meta['finding'] for match in self._yara.match(file_handle)]
+
+        return self.Schema(is_ssh_config=True, findings=findings)
 
     def summarize(self, result: Schema) -> list[str]:
         return sorted(set(result.findings))

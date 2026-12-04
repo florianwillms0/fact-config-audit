@@ -1,0 +1,38 @@
+from pathlib import Path
+
+import pytest
+import yara
+
+SIGNATURE_FILE = Path(__file__).resolve().parents[1] / 'signatures' / 'ssh_config.yara'
+
+
+@pytest.fixture(scope='module')
+def yara_rules():
+    return yara.compile(filepath=str(SIGNATURE_FILE))
+
+
+@pytest.mark.parametrize(
+    ('content', 'expected'),
+    [
+        ('PermitRootLogin yes', ['PermitRootLogin yes']),
+        ('PermitRootLogin no', []),
+        ('# PermitRootLogin yes', []),
+        ('  # PermitRootLogin yes', []),
+        ('permitrootlogin YES', ['PermitRootLogin yes']),
+        ('PermitRootLogin   yes', ['PermitRootLogin yes']),
+        ('PermitRootLogin\tyes', ['PermitRootLogin yes']),
+        ('PermitRootLogin yesterday', []),
+        ('PermitRootLogin', []),
+        ('', []),
+        (
+            '# SSH configuration\nPermitRootLogin yes\n',
+            ['PermitRootLogin yes'],
+        ),
+    ],
+)
+def test_yara_rules(yara_rules, content, expected):
+    matches = yara_rules.match(data=content.encode('utf-8'))
+
+    findings = sorted({match.meta['finding'] for match in matches})
+
+    assert findings == expected

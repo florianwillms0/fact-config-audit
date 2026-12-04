@@ -14,18 +14,3 @@ def is_ssh_config(
             if filename == 'sshd_config':
                 return True
     return False
-
-
-def scan_config(content: str) -> list[str]:
-    findings = []
-
-    for line in content.splitlines():
-        line = line.strip()
-
-        if not line or line.startswith('#'):
-            continue
-
-        if line.lower().split() == ['permitrootlogin', 'yes']:
-            findings.append('PermitRootLogin yes')
-
-    return findings
