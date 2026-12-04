@@ -75,3 +75,16 @@ rule SSH_Weak_Configured_MACs
     condition:
         $directive
 }
+
+rule SSH_Password_Authentication_Enabled
+{
+    meta:
+        description = "Detect explicitly enabled SSH password authentication"
+        finding = "PasswordAuthentication yes"
+
+    strings:
+        $directive = /(^|\n)[ \t]*PasswordAuthentication[ \t]+yes[ \t\r]*(#[^\r\n]*[\r]?)?(\n|$)/ nocase
+
+    condition:
+        $directive
+}

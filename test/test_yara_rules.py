@@ -50,6 +50,12 @@ def yara_rules():
         ('StrictModes\tno', ['StrictModes no']),
         ('StrictModes none', []),
         ('StrictModes', []),
+        ('PasswordAuthentication yes', ['PasswordAuthentication yes']),
+        ('  passwordauthentication\tYES # enabled\r\n', ['PasswordAuthentication yes']),
+        ('PasswordAuthentication no', []),
+        ('# PasswordAuthentication yes', []),
+        ('PasswordAuthentication yesterday', []),
+        ('PasswordAuthentication', []),
         (
             '# SSH configuration\nStrictModes no\nPermitRootLogin yes\n',
             ['PermitRootLogin yes', 'StrictModes no'],
