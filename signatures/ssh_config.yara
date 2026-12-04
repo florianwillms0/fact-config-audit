@@ -23,3 +23,16 @@ rule SSH_Permit_Empty_Passwords
     condition:
         $directive
 }
+
+rule SSH_Strict_Modes_Disabled
+{
+    meta:
+        description = "Detect explicitly disabled SSH ownership and permission checks"
+        finding = "StrictModes no"
+
+    strings:
+        $directive = /(^|\n)[ \t]*StrictModes[ \t]+no[ \t\r]*(\n|$)/ nocase
+
+    condition:
+        $directive
+}

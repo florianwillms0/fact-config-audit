@@ -41,6 +41,19 @@ def yara_rules():
             '# SSH configuration\nPermitEmptyPasswords yes\nPermitRootLogin yes\n',
             ['PermitEmptyPasswords yes', 'PermitRootLogin yes'],
         ),
+        ('StrictModes no', ['StrictModes no']),
+        ('StrictModes yes', []),
+        ('# StrictModes no', []),
+        ('  # StrictModes no', []),
+        ('strictmodes NO', ['StrictModes no']),
+        ('  StrictModes   no', ['StrictModes no']),
+        ('StrictModes\tno', ['StrictModes no']),
+        ('StrictModes none', []),
+        ('StrictModes', []),
+        (
+            '# SSH configuration\nStrictModes no\nPermitRootLogin yes\n',
+            ['PermitRootLogin yes', 'StrictModes no'],
+        ),
     ],
 )
 def test_yara_rules(yara_rules, content, expected):
