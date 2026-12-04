@@ -10,3 +10,16 @@ rule SSH_Permit_ROOT_Login
     condition:
         $directive
 }
+
+rule SSH_Permit_Empty_Passwords
+{
+    meta:
+        description = "Detect explicitly permitted empty SSH passwords"
+        finding = "PermitEmptyPasswords yes"
+
+    strings:
+        $directive = /(^|\n)[ \t]*PermitEmptyPasswords[ \t]+yes[ \t\r]*(\n|$)/ nocase
+
+    condition:
+        $directive
+}

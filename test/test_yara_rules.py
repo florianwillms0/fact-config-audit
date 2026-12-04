@@ -28,6 +28,19 @@ def yara_rules():
             '# SSH configuration\nPermitRootLogin yes\n',
             ['PermitRootLogin yes'],
         ),
+        ('PermitEmptyPasswords yes', ['PermitEmptyPasswords yes']),
+        ('PermitEmptyPasswords no', []),
+        ('# PermitEmptyPasswords yes', []),
+        ('  # PermitEmptyPasswords yes', []),
+        ('permitemptypasswords YES', ['PermitEmptyPasswords yes']),
+        ('PermitEmptyPasswords   yes', ['PermitEmptyPasswords yes']),
+        ('PermitEmptyPasswords\tyes', ['PermitEmptyPasswords yes']),
+        ('PermitEmptyPasswords yesterday', []),
+        ('PermitEmptyPasswords', []),
+        (
+            '# SSH configuration\nPermitEmptyPasswords yes\nPermitRootLogin yes\n',
+            ['PermitEmptyPasswords yes', 'PermitRootLogin yes'],
+        ),
     ],
 )
 def test_yara_rules(yara_rules, content, expected):
