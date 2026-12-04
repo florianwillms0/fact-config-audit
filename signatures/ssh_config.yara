@@ -1,7 +1,9 @@
 rule SSH_Permit_ROOT_Login
 {
     meta:
-        description = "Detect explicitly enabled SSH root login"
+        description = "Root login explicitly permitted"
+        severity = "medium"
+        confidence = "high"
         finding = "PermitRootLogin yes"
 
     strings:
@@ -14,7 +16,9 @@ rule SSH_Permit_ROOT_Login
 rule SSH_Permit_Empty_Passwords
 {
     meta:
-        description = "Detect explicitly permitted empty SSH passwords"
+        description = "Empty passwords explicitly permitted"
+        severity = "high"
+        confidence = "high"
         finding = "PermitEmptyPasswords yes"
 
     strings:
@@ -27,7 +31,9 @@ rule SSH_Permit_Empty_Passwords
 rule SSH_Strict_Modes_Disabled
 {
     meta:
-        description = "Detect explicitly disabled SSH ownership and permission checks"
+        description = "SSH ownership and permission checks explicitly disabled"
+        severity = "medium"
+        confidence = "high"
         finding = "StrictModes no"
 
     strings:
@@ -40,7 +46,9 @@ rule SSH_Strict_Modes_Disabled
 rule SSH_Weak_Configured_Ciphers
 {
     meta:
-        description = "Detect CBC or RC4 ciphers explicitly listed in an SSH server configuration"
+        description = "CBC or RC4 cipher explicitly listed"
+        severity = "medium"
+        confidence = "high"
         finding = "Ciphers explicitly lists a CBC or RC4 cipher"
 
     strings:
@@ -53,7 +61,9 @@ rule SSH_Weak_Configured_Ciphers
 rule SSH_Weak_Configured_Key_Exchange
 {
     meta:
-        description = "Detect legacy SHA-1 Diffie-Hellman methods explicitly listed in an SSH server configuration"
+        description = "Legacy SHA-1 Diffie-Hellman method explicitly listed"
+        severity = "medium"
+        confidence = "high"
         finding = "KexAlgorithms explicitly lists a legacy SHA-1 Diffie-Hellman method"
 
     strings:
@@ -66,7 +76,9 @@ rule SSH_Weak_Configured_Key_Exchange
 rule SSH_Weak_Configured_MACs
 {
     meta:
-        description = "Detect legacy HMAC or 64-bit UMAC algorithms explicitly listed in an SSH server configuration"
+        description = "Legacy HMAC or 64-bit UMAC algorithm explicitly listed"
+        severity = "medium"
+        confidence = "high"
         finding = "MACs explicitly lists a legacy HMAC or 64-bit UMAC algorithm"
 
     strings:
@@ -79,7 +91,9 @@ rule SSH_Weak_Configured_MACs
 rule SSH_Password_Authentication_Enabled
 {
     meta:
-        description = "Detect explicitly enabled SSH password authentication"
+        description = "Password authentication explicitly enabled"
+        severity = "medium"
+        confidence = "high"
         finding = "PasswordAuthentication yes"
 
     strings:

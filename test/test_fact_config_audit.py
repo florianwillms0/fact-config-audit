@@ -3,12 +3,19 @@ from pathlib import Path
 
 import pytest
 
-from ..code.fact_config_audit import MAX_FILE_SIZE, AnalysisPlugin
+from ..code.fact_config_audit import MAX_FILE_SIZE, AnalysisPlugin, Finding
 
 TEST_DATA_DIR = Path(__file__).parent / 'data'
 INSECURE_FILE = TEST_DATA_DIR / 'insecure.conf'
 SECURE_FILE = TEST_DATA_DIR / 'secure.conf'
 COMMENTED_FILE = TEST_DATA_DIR / 'commented.conf'
+ROOT_LOGIN = {
+    'rule_id': 'SSH_Permit_ROOT_Login',
+    'finding': 'PermitRootLogin yes',
+    'severity': 'medium',
+    'confidence': 'high',
+    'description': 'Root login explicitly permitted',
+}
 
 
 def test_schema_independent_instances():
@@ -37,7 +44,7 @@ def test_smoke(analysis_plugin, tmp_path):
 @pytest.mark.parametrize(
     ('test_file', 'expected_findings'),
     [
-        (INSECURE_FILE, ['PermitRootLogin yes']),
+        (INSECURE_FILE, [ROOT_LOGIN]),
         (SECURE_FILE, []),
         (COMMENTED_FILE, []),
     ],
@@ -57,16 +64,16 @@ def test_analyze(
         )
 
     assert result.is_ssh_config is True
-    assert result.findings == expected_findings
-    assert analysis_plugin.summarize(result) == expected_findings
+    assert result.model_dump()['findings'] == expected_findings
+    assert analysis_plugin.summarize(result) == [item['finding'] for item in expected_findings]
 
 
 @pytest.mark.AnalysisPluginTestConfig(plugin_class=AnalysisPlugin)
 @pytest.mark.parametrize(
     ('file_size', 'expected_findings'),
     [
-        (MAX_FILE_SIZE - 1, ['PermitRootLogin yes']),
-        (MAX_FILE_SIZE, ['PermitRootLogin yes']),
+        (MAX_FILE_SIZE - 1, [ROOT_LOGIN]),
+        (MAX_FILE_SIZE, [ROOT_LOGIN]),
         (MAX_FILE_SIZE + 1, []),
     ],
     ids=['below-limit', 'at-limit', 'above-limit'],
@@ -80,7 +87,7 @@ def test_analyze_file_size_limit(analysis_plugin, tmp_path, file_size, expected_
         result = analysis_plugin.analyze(file_handle, {'fw': ['fw|/etc/ssh/sshd_config']}, {})
 
     assert result.is_ssh_config is True
-    assert result.findings == expected_findings
+    assert result.model_dump()['findings'] == expected_findings
 
 
 @pytest.mark.AnalysisPluginTestConfig(plugin_class=AnalysisPlugin)
@@ -104,7 +111,7 @@ def test_summarize(analysis_plugin):
     result = AnalysisPlugin.Schema(
         is_ssh_config=True,
         findings=[
-            'PermitRootLogin yes',
+            Finding(**ROOT_LOGIN),
             'PermitRootLogin yes',
         ],
     )

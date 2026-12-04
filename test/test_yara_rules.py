@@ -171,5 +171,8 @@ def test_inline_comments(yara_rules, directive, finding, ending):
 
     matches = yara_rules.match(data=line.encode('utf-8'))
     assert [match.meta['finding'] for match in matches] == [finding]
+    assert matches[0].meta['severity'] in {'low', 'medium', 'high'}
+    assert matches[0].meta['confidence'] == 'high'
+    assert matches[0].meta['description']
 
     assert not yara_rules.match(data=f'  # {line}'.encode('utf-8'))
