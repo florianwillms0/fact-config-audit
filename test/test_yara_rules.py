@@ -145,3 +145,31 @@ def test_weak_configured_macs(yara_rules, content, expected):
     findings = [match.meta['finding'] for match in matches]
 
     assert findings == (['MACs explicitly lists a legacy HMAC or 64-bit UMAC algorithm'] if expected else [])
+
+
+@pytest.mark.parametrize(
+    ('directive', 'finding'),
+    [
+        ('PermitRootLogin yes', 'PermitRootLogin yes'),
+        ('PermitEmptyPasswords yes', 'PermitEmptyPasswords yes'),
+        ('StrictModes no', 'StrictModes no'),
+        ('PasswordAuthentication yes', 'PasswordAuthentication yes'),
+        ('Ciphers aes128-ctr,3des-cbc', 'Ciphers explicitly lists a CBC or RC4 cipher'),
+        (
+            'KexAlgorithms curve25519-sha256,diffie-hellman-group1-sha1',
+            'KexAlgorithms explicitly lists a legacy SHA-1 Diffie-Hellman method',
+        ),
+        (
+            'MACs hmac-sha2-256,hmac-md5',
+            'MACs explicitly lists a legacy HMAC or 64-bit UMAC algorithm',
+        ),
+    ],
+)
+@pytest.mark.parametrize('ending', ['', '\n', '\r\n'])
+def test_inline_comments(yara_rules, directive, finding, ending):
+    line = f'{directive} \t# compatibility setting{ending}'
+
+    matches = yara_rules.match(data=line.encode('utf-8'))
+    assert [match.meta['finding'] for match in matches] == [finding]
+
+    assert not yara_rules.match(data=f'  # {line}'.encode('utf-8'))

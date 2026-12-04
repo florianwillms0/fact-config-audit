@@ -5,7 +5,7 @@ rule SSH_Permit_ROOT_Login
         finding = "PermitRootLogin yes"
 
     strings:
-        $directive = /(^|\n)[ \t]*PermitRootLogin[ \t]+yes[ \t\r]*(\n|$)/ nocase
+        $directive = /(^|\n)[ \t]*PermitRootLogin[ \t]+yes[ \t]*(#[^\r\n]*)?\r?(\n|$)/ nocase
 
     condition:
         $directive
@@ -18,7 +18,7 @@ rule SSH_Permit_Empty_Passwords
         finding = "PermitEmptyPasswords yes"
 
     strings:
-        $directive = /(^|\n)[ \t]*PermitEmptyPasswords[ \t]+yes[ \t\r]*(\n|$)/ nocase
+        $directive = /(^|\n)[ \t]*PermitEmptyPasswords[ \t]+yes[ \t]*(#[^\r\n]*)?\r?(\n|$)/ nocase
 
     condition:
         $directive
@@ -31,7 +31,7 @@ rule SSH_Strict_Modes_Disabled
         finding = "StrictModes no"
 
     strings:
-        $directive = /(^|\n)[ \t]*StrictModes[ \t]+no[ \t\r]*(\n|$)/ nocase
+        $directive = /(^|\n)[ \t]*StrictModes[ \t]+no[ \t]*(#[^\r\n]*)?\r?(\n|$)/ nocase
 
     condition:
         $directive
@@ -83,7 +83,7 @@ rule SSH_Password_Authentication_Enabled
         finding = "PasswordAuthentication yes"
 
     strings:
-        $directive = /(^|\n)[ \t]*PasswordAuthentication[ \t]+yes[ \t\r]*(#[^\r\n]*[\r]?)?(\n|$)/ nocase
+        $directive = /(^|\n)[ \t]*PasswordAuthentication[ \t]+yes[ \t]*(#[^\r\n]*)?\r?(\n|$)/ nocase
 
     condition:
         $directive
