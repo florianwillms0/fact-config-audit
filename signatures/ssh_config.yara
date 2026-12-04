@@ -36,3 +36,16 @@ rule SSH_Strict_Modes_Disabled
     condition:
         $directive
 }
+
+rule SSH_Weak_Configured_Ciphers
+{
+    meta:
+        description = "Detect CBC or RC4 ciphers explicitly listed in an SSH server configuration"
+        finding = "Ciphers explicitly lists a CBC or RC4 cipher"
+
+    strings:
+        $directive = /(^|\n)[ \t]*Ciphers[ \t]+["]?[+^]?([a-z0-9][a-z0-9@._-]*,)*((3des|aes128|aes192|aes256|blowfish|cast128)-cbc|rijndael-cbc@lysator\.liu\.se|arcfour(128|256)?)([, \t\r"#]|\n|$)/ nocase
+
+    condition:
+        $directive
+}
