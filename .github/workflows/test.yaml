@@ -1,4 +1,5 @@
-name: Plugin Unit Test
+
+name: Plugin Unit Tests
 
 on:
   push:
@@ -7,12 +8,12 @@ on:
 
 permissions:
   contents: read
-  
+
 jobs:
   unit-tests:
-  runs-on: ubuntu-latest
+    runs-on: ubuntu-latest
 
-  steps:
+    steps:
       - name: Checkout plugin
         uses: actions/checkout@v4
         with:
@@ -37,3 +38,4 @@ jobs:
             --cov=internal \
             --cov-report=term-missing \
             -v
+
