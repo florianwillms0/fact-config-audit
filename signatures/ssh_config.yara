@@ -62,3 +62,16 @@ rule SSH_Weak_Configured_Key_Exchange
     condition:
         $directive
 }
+
+rule SSH_Weak_Configured_MACs
+{
+    meta:
+        description = "Detect legacy HMAC or 64-bit UMAC algorithms explicitly listed in an SSH server configuration"
+        finding = "MACs explicitly lists a legacy HMAC or 64-bit UMAC algorithm"
+
+    strings:
+        $directive = /(^|\n)[ \t]*MACs[ \t]+["]?[+^]?([a-z0-9][a-z0-9@._-]*,)*(hmac-(md5|sha1)(-96)?(-etm@openssh\.com)?|hmac-ripemd160((-etm)?@openssh\.com)?|umac-64(-etm)?@openssh\.com)([, \t\r"#]|\n|$)/ nocase
+
+    condition:
+        $directive
+}

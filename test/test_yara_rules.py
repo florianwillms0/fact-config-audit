@@ -113,3 +113,29 @@ def test_weak_configured_key_exchange(yara_rules, content, expected):
     assert findings == (
         ['KexAlgorithms explicitly lists a legacy SHA-1 Diffie-Hellman method'] if expected else []
     )
+
+
+@pytest.mark.parametrize(
+    ('content', 'expected'),
+    [
+        ('MACs hmac-md5,hmac-sha2-256', True),
+        ('MACs hmac-sha2-256-etm@openssh.com,hmac-sha1', True),
+        ('MACs +hmac-md5-96-etm@openssh.com', True),
+        ('  macs\t^hmac-sha1-96\r\n', True),
+        ('MACs "hmac-sha2-256,hmac-ripemd160@openssh.com" # legacy client', True),
+        ('MACs hmac-sha1-etm@openssh.com', True),
+        ('MACs umac-64@openssh.com', True),
+        ('MACs umac-64-etm@openssh.com', True),
+        ('MACs hmac-sha2-512,umac-128-etm@openssh.com', False),
+        ('MACs -hmac-md5,hmac-sha1', False),
+        ('MACs "-hmac-sha1-96-etm@openssh.com"', False),
+        ('  # MACs hmac-md5', False),
+        ('MACs hmac-sha2-256 # hmac-sha1', False),
+        ('MACs hmac-sha1-extra', False),
+    ],
+)
+def test_weak_configured_macs(yara_rules, content, expected):
+    matches = yara_rules.match(data=content.encode('utf-8'))
+    findings = [match.meta['finding'] for match in matches]
+
+    assert findings == (['MACs explicitly lists a legacy HMAC or 64-bit UMAC algorithm'] if expected else [])
