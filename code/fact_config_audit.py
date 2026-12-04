@@ -1,3 +1,5 @@
+from os import fstat
+
 from pydantic import BaseModel, Field
 from semver import Version
 
@@ -34,12 +36,8 @@ class AnalysisPlugin(AnalysisPluginV0):
         if not is_ssh_config(virtual_file_path):
             return self.Schema()
 
-        data = file_handle.read(MAX_FILE_SIZE + 1)
-
-        if len(data) > MAX_FILE_SIZE:
+        if fstat(file_handle.fileno()).st_size > MAX_FILE_SIZE:
             return self.Schema(is_ssh_config=True)
-
-        file_handle.seek(0)
 
         findings = [match.meta['finding'] for match in self._yara.match(file_handle)]
 
