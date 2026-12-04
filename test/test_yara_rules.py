@@ -88,3 +88,28 @@ def test_weak_configured_ciphers(yara_rules, content, expected):
     findings = [match.meta['finding'] for match in matches]
 
     assert findings == (['Ciphers explicitly lists a CBC or RC4 cipher'] if expected else [])
+
+
+@pytest.mark.parametrize(
+    ('content', 'expected'),
+    [
+        ('KexAlgorithms diffie-hellman-group1-sha1,curve25519-sha256', True),
+        ('KexAlgorithms curve25519-sha256,diffie-hellman-group14-sha1', True),
+        ('KexAlgorithms +diffie-hellman-group-exchange-sha1', True),
+        ('  kexalgorithms\t^diffie-hellman-group1-sha1\r\n', True),
+        ('KexAlgorithms "curve25519-sha256@libssh.org,diffie-hellman-group14-sha1"', True),
+        ('KexAlgorithms diffie-hellman-group14-sha256,diffie-hellman-group-exchange-sha256', False),
+        ('KexAlgorithms -diffie-hellman-group1-sha1,diffie-hellman-group14-sha1', False),
+        ('KexAlgorithms "-diffie-hellman-group-exchange-sha1"', False),
+        ('  # KexAlgorithms diffie-hellman-group1-sha1', False),
+        ('KexAlgorithms curve25519-sha256 # diffie-hellman-group1-sha1', False),
+        ('KexAlgorithms diffie-hellman-group1-sha1-extra', False),
+    ],
+)
+def test_weak_configured_key_exchange(yara_rules, content, expected):
+    matches = yara_rules.match(data=content.encode('utf-8'))
+    findings = [match.meta['finding'] for match in matches]
+
+    assert findings == (
+        ['KexAlgorithms explicitly lists a legacy SHA-1 Diffie-Hellman method'] if expected else []
+    )

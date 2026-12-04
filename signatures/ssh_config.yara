@@ -49,3 +49,16 @@ rule SSH_Weak_Configured_Ciphers
     condition:
         $directive
 }
+
+rule SSH_Weak_Configured_Key_Exchange
+{
+    meta:
+        description = "Detect legacy SHA-1 Diffie-Hellman methods explicitly listed in an SSH server configuration"
+        finding = "KexAlgorithms explicitly lists a legacy SHA-1 Diffie-Hellman method"
+
+    strings:
+        $directive = /(^|\n)[ \t]*KexAlgorithms[ \t]+["]?[+^]?([a-z0-9][a-z0-9@._-]*,)*diffie-hellman-group(1|14|-exchange)-sha1([, \t\r"#]|\n|$)/ nocase
+
+    condition:
+        $directive
+}
